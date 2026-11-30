@@ -67,4 +67,37 @@
             {{ item_evento({'id': 0, 'nome': '', 'data': '', 'local': '', 'vagas': 0}) }}
         </template>
     </section>
+
+    <section class="painel" id="painel-feriados"
+             data-api="{{ url_for('api.feriados') }}">
+
+        <h2>Feriados nacionais</h2>
+
+        <p class="meta">
+            Consulte os feriados nacionais utilizando uma API pública.
+        </p>
+
+        <div class="acoes">
+            <label for="ano-feriados">Ano:</label>
+
+            <input
+                type="number"
+                id="ano-feriados"
+                min="2000"
+                max="2100"
+            >
+
+            <button type="button" id="consultar-feriados">
+                Consultar feriados
+            </button>
+        </div>
+
+        <p id="feedback-feriados"
+           role="status"
+           aria-live="polite"></p>
+
+        <ul id="lista-feriados"></ul>
+
+    </section>
+
 {% endblock %}

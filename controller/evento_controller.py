@@ -41,10 +41,14 @@ def index():
             acessos["total"] += 1
 
     # Aulas 10 e 12 — O template recebe os eventos do DAO e lê a preferência armazenada no cookie.
-    return render_template(
-        "index.html", eventos=EventoDAO.listar(), dados=dados,
-        exibicao=request.cookies.get("exibicao", "completa"), acessos=acessos["total"],
-    )
+    html = render_template(
+    "index.html", eventos=EventoDAO.listar(), dados=dados,
+    exibicao=request.cookies.get("exibicao", "completa"), acessos=acessos["total"],
+)
+
+    print("PAINEL DE FERIADOS NO HTML:", "painel-feriados" in html)
+
+    return html
 
 
 # Aula 9 — O parâmetro identifica o evento. GET preenche o formulário e POST salva a edição.
