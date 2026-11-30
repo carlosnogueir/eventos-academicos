@@ -44,6 +44,8 @@ def preparar_banco():
 
 def create_app(config=None):
     app = Flask(__name__)
+    print("PASTA DOS TEMPLATES:", app.template_folder)
+    print("CAMINHO DO PROJETO:", app.root_path)
     # Aulas 10 e 12 — O Flask usa a chave para assinar a sessão que carrega os flashes e o login.
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY") or token_hex(32),

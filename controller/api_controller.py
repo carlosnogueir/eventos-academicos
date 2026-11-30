@@ -1,5 +1,8 @@
-from flask import Blueprint, abort, jsonify, request, session, url_for
-
+import json
+from datetime import date
+from urllib.error import URLError
+from urllib.request import Request, urlopen
+from flask import Blueprint, abort, current_app, jsonify, request, session, url_for
 from controller.dados_evento import validar_evento
 from dao.evento_dao import EventoDAO
 from model.evento import Evento
@@ -21,6 +24,56 @@ def buscar_evento(id):
     if evento is None:
         abort(404, "Evento não encontrado.")
     return evento
+
+
+@api_bp.get("/feriados")
+def feriados():
+    ano_texto = request.args.get("ano", str(date.today().year))
+
+    try:
+        ano = int(ano_texto)
+    except ValueError:
+        abort(400, "Informe um ano válido.")
+
+    if not 2000 <= ano <= 2100:
+        abort(400, "O ano deve estar entre 2000 e 2100.")
+
+    url = f"https://brasilapi.com.br/api/feriados/v1/{ano}"
+
+    try:
+        requisicao = Request(
+            url,
+            headers={
+                "User-Agent": "EventosAcademicos/1.0",
+                "Accept": "application/json"
+            }
+
+        )
+
+        with urlopen(requisicao, timeout=5) as resposta:
+            dados = json.loads(
+                resposta.read().decode("utf-8")
+            )
+
+    except (
+        URLError,
+        TimeoutError,
+        OSError,
+        json.JSONDecodeError,
+        UnicodeDecodeError,
+    ):
+        current_app.logger.exception(
+            "Falha ao consultar a API de feriados."
+        )
+        abort(
+            502,
+            "O serviço de feriados está indisponível no momento."
+        )
+
+    if not isinstance(dados, list):
+        abort(502, "A API de feriados retornou dados inválidos.")
+
+    return jsonify(dados)
 
 
 # Aulas 14 e 15 — O servidor interpreta JSON e diferencia mídia incorreta (415) de dados inválidos (400).
